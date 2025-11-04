@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>汐科與基隆天氣儀表板</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-gray-100 min-h-screen p-6">
+  <div class="max-w-6xl mx-auto">
+    <h1 class="text-3xl font-bold mb-6 text-center">🌤 汐科與基隆一週天氣儀表板</h1>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+      <div class="bg-white rounded-2xl shadow p-4">
+        <h2 class="text-xl font-semibold mb-2 text-gray-700 text-center">氣溫變化（°C）</h2>
+        <canvas id="tempChart"></canvas>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow p-4">
+        <h2 class="text-xl font-semibold mb-2 text-gray-700 text-center">降雨機率（%）</h2>
+        <canvas id="rainChart"></canvas>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow p-6">
+      <h2 class="text-xl font-semibold mb-4 text-gray-700 text-center">汐科與基隆預報表</h2>
+      <div class="overflow-x-auto">
+        <table class="table-auto w-full text-center border-collapse">
+          <thead>
+            <tr class="bg-gray-200 text-gray-700">
+              <th class="px-4 py-2">星期</th>
+              <th class="px-4 py-2">地區</th>
+              <th class="px-4 py-2">預測天氣</th>
+              <th class="px-4 py-2">最高溫</th>
+              <th class="px-4 py-2">最低溫</th>
+              <th class="px-4 py-2">降雨機率／備註</th>
+            </tr>
+          </thead>
+          <tbody id="weatherTable" class="text-gray-800"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const weatherData = [
+      { day: '週一', location: '汐科', weather: '短時陣雨', high: 21, low: 20, rain: 50 },
+      { day: '週一', location: '基隆', weather: '雨與毛雨', high: 22, low: 20, rain: 65 },
+      { day: '週二', location: '汐科', weather: '少量降雨', high: 23, low: 21, rain: 40 },
+      { day: '週二', location: '基隆', weather: '時有大雨', high: 23, low: 21, rain: 90 },
+      { day: '週三', location: '汐科', weather: '可能有雨', high: 25, low: 22, rain: 55 },
+      { day: '週三', location: '基隆', weather: '降雨持續', high: 25, low: 23, rain: 75 },
+      { day: '週四', location: '汐科', weather: '有風轉晴', high: 28, low: 23, rain: 20 },
+      { day: '週四', location: '基隆', weather: '雨轉少', high: 28, low: 24, rain: 45 },
+      { day: '週五', location: '汐科', weather: '晴時多雲', high: 30, low: 22, rain: 10 },
+      { day: '週五', location: '基隆', weather: '晴轉雲', high: 31, low: 23, rain: 25 },
+    ];
+
+    const tableBody = document.getElementById('weatherTable');
+    tableBody.innerHTML = weatherData.map(row => `
+      <tr class="border-b hover:bg-gray-50">
+        <td class="px-4 py-2">${row.day}</td>
+        <td class="px-4 py-2">${row.location}</td>
+        <td class="px-4 py-2">${row.weather}</td>
+        <td class="px-4 py-2">${row.high}℃</td>
+        <td class="px-4 py-2">${row.low}℃</td>
+        <td class="px-4 py-2">${row.rain}%</td>
+      </tr>
+    `).join('');
+
+    // Charts setup
+    const labels = ['週一', '週二', '週三', '週四', '週五'];
+
+    new Chart(document.getElementById('tempChart'), {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [
+          {
+            label: '汐科最高溫',
+            data: weatherData.filter(d => d.location==='汐科').map(d => d.high),
+            borderColor: '#3b82f6',
+            backgroundColor: '#3b82f633',
+            tension: 0.3,
+          },
+          {
+            label: '基隆最高溫',
+            data: weatherData.filter(d => d.location==='基隆').map(d => d.high),
+            borderColor: '#f97316',
+            backgroundColor: '#f9731633',
+            tension: 0.3,
+          }
+        ]
+      },
+      options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+    });
+
+    new Chart(document.getElementById('rainChart'), {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [
+          {
+            label: '汐科降雨機率',
+            data: weatherData.filter(d => d.location==='汐科').map(d => d.rain),
+            backgroundColor: '#60a5fa',
+          },
+          {
+            label: '基隆降雨機率',
+            data: weatherData.filter(d => d.location==='基隆').map(d => d.rain),
+            backgroundColor: '#fb923c',
+          }
+        ]
+      },
+      options: { responsive: true, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true, max: 100 } } }
+    });
+
+    // 自動更新機制（可與 cron job 或伺服器整合）
+    async function updateWeatherData() {
+      // 可在此串接 API，例如中央氣象局或 open-meteo
+      console.log('自動更新天氣資料中...');
+    }
+  </script>
+</body>
+</html>
